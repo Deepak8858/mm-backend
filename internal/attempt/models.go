@@ -1,6 +1,7 @@
 package attempt
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -43,8 +44,17 @@ type MakeAttempt struct {
 	// FileInfo ... Content make zip
 }
 
+// type Attempt struct {
+// 	Id        uuid.UUID `json:"id"         binding:"required"`
+// 	CreatedAt time.Time `json:"created_at" binding:"required"`
+// 	Name      string    `json:"name"       binding:"required"`
+// }
+
 type Attempt struct {
-	Id        uuid.UUID `json:"id"         binding:"required"`
-	CreatedAt time.Time `json:"created_at" binding:"required"`
-	Name      string    `json:"name"       binding:"required"`
+	Id             uuid.UUID       `json:"id"                       db:"attempt_id"      binding:"required"`
+	UserID         uuid.UUID       `json:"userId"                   db:"user_id"         binding:"required"`
+	TaskID         uuid.UUID       `json:"taskId"                   db:"task_id"         binding:"required"`
+	State          AttemptStatus   `json:"state"                    db:"state"           binding:"required"`
+	TransitionAt   time.Time       `json:"transitionAt"             db:"transition_at"   binding:"required"`
+	TransitionData json.RawMessage `json:"transitionData,omitempty" db:"transition_data"`
 }

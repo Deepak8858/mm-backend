@@ -22,6 +22,7 @@ import (
 	"go.uber.org/zap"
 
 	api "github.com/dsc-sgu/mm-backend/internal"
+	"github.com/dsc-sgu/mm-backend/internal/attempt"
 	"github.com/dsc-sgu/mm-backend/internal/auth/cookie"
 	"github.com/dsc-sgu/mm-backend/internal/auth/session"
 	"github.com/dsc-sgu/mm-backend/internal/auth/users"
@@ -151,7 +152,10 @@ func main() {
 
 	httpServer := fuego.NewServer(
 		fuego.WithAddr(fmt.Sprintf("%s:%d", config.Host, config.HTTPPort)),
-		fuego.WithGlobalMiddlewares(corsMiddleware.Handler, logger.ZapMiddleware()),
+		fuego.WithGlobalMiddlewares(
+			corsMiddleware.Handler,
+			logger.ZapMiddleware(),
+		),
 	)
 
 	cookieConfig := cookie.DefaultCookieConfig()
@@ -162,12 +166,14 @@ func main() {
 
 	// Service initialization
 	sessionRepo := session.NewRedisRepo(redisClient)
+	attemptService := attempt.NewService()
 	blockService := blocks.NewService(pgRepo)
 	courseService := courses.NewService(pgRepo)
 	disciplineService := disciplines.NewService(pgRepo)
 	userService := users.NewService(pgRepo, sessionRepo, cookieConfig)
 
 	// Controller initialization
+	attemptController := routes.NewAttemptController(attemptService)
 	userController := routes.NewUserController(userService)
 	blockController := routes.NewBlockController(blockService)
 	courseController := routes.NewCourseController(courseService, blockService)
@@ -177,6 +183,7 @@ func main() {
 
 	api.SetupRoutes(
 		v1,
+		attemptController,
 		blockController,
 		courseController,
 		disciplineController,
