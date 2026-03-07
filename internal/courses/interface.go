@@ -9,7 +9,14 @@ import (
 type Repo interface {
 	CreateCourse(model *CreateCourse, ownerID uuid.UUID) (*Course, error)
 	GetCourseByID(ctx context.Context, id uuid.UUID) (*Course, error)
-	GetPaginatedCourses(limit int, lastID uuid.UUID, discipline uuid.UUID) ([]Course, error)
+	GetPaginatedCourses(
+		limit int,
+		lastID uuid.UUID,
+		discipline uuid.UUID,
+		userID uuid.UUID,
+		isTeacher bool,
+		isStudent bool,
+	) ([]Course, error)
 	UpdateCourseByID(id uuid.UUID, update *UpdateCourse) (*Course, error)
 	DeleteCourseByID(id uuid.UUID) error
 	CreateInvite(model *CreateInvite, createdBy uuid.UUID) (*Invite, error)
